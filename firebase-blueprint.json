@@ -1,0 +1,711 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe account metadata stored without PII email fields.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "totalOrders": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "photoURL", "role", "suspended", "totalOrders", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII record for a user containing their verified email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "RBAC lookup document granting administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global storefront settings controlled by admins and synced live to all users.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "announcement": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "announcementActive": {
+          "type": "boolean"
+        },
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "defaultCurrency": {
+          "type": "string",
+          "enum": ["vnd", "usdt"]
+        },
+        "cachedUsdtVndRate": {
+          "type": "number"
+        },
+        "markupUsd": {
+          "type": "number"
+        },
+        "markupPercent": {
+          "type": "number"
+        },
+        "supportContact": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "storeName",
+        "announcement",
+        "announcementActive",
+        "maintenanceMode",
+        "defaultCurrency",
+        "cachedUsdtVndRate",
+        "markupUsd",
+        "markupPercent",
+        "supportContact",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ClientWallet": {
+      "title": "ClientWallet",
+      "description": "Client prepaid wallet stored in integer USD cents. Clients can never self-credit.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "balanceCents": {
+          "type": "number"
+        },
+        "totalCreditedCents": {
+          "type": "number"
+        },
+        "totalSpentCents": {
+          "type": "number"
+        },
+        "totalRefundedCents": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["usdt"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "uid",
+        "balanceCents",
+        "totalCreditedCents",
+        "totalSpentCents",
+        "totalRefundedCents",
+        "currency",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable append-only financial ledger entry in integer USD cents.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["admin_credit", "admin_debit", "client_deposit", "product_purchase", "refund", "adjustment"]
+        },
+        "amountCents": {
+          "type": "number"
+        },
+        "balanceBeforeCents": {
+          "type": "number"
+        },
+        "balanceAfterCents": {
+          "type": "number"
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "actorId",
+        "type",
+        "amountCents",
+        "balanceBeforeCents",
+        "balanceAfterCents",
+        "orderId",
+        "note",
+        "createdAt"
+      ]
+    },
+    "ProductOverride": {
+      "title": "ProductOverride",
+      "description": "Public-safe retail pricing override and visibility toggle managed by admins (no supplier cost).",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "number"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "pricingMode": {
+          "type": "string",
+          "enum": ["default", "fixed", "percent"]
+        },
+        "fixedPriceUsdtCents": {
+          "type": "number"
+        },
+        "markupPercent": {
+          "type": "number"
+        },
+        "customName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "customCategory": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "productId",
+        "enabled",
+        "pricingMode",
+        "fixedPriceUsdtCents",
+        "markupPercent",
+        "customName",
+        "customCategory",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminProductCost": {
+      "title": "AdminProductCost",
+      "description": "Admin-only snapshot of supplier wholesale cost to detect upstream price changes.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "number"
+        },
+        "lastCostCents": {
+          "type": "number"
+        },
+        "lastCostVnd": {
+          "type": "number"
+        },
+        "discontinued": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["productId", "lastCostCents", "lastCostVnd", "discontinued", "updatedAt", "updatedBy"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Recorded product purchase or Buff Token batch receipt visible to owner and admins (no wholesale cost).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["product", "buff"]
+        },
+        "referenceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "bonus": {
+          "type": "number"
+        },
+        "totalItems": {
+          "type": "number"
+        },
+        "totalPrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["vnd", "usdt"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processing", "done", "failed", "needs_check", "needs_check_alerted", "cancelled", "refunded"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Delivered item lines or Buff order codes (capped at 100)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sellingPriceCents": {
+          "type": "number"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "supplierOrderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "paymentSource": {
+          "type": "string",
+          "enum": ["wallet", "supplier_direct"]
+        },
+        "refunded": {
+          "type": "boolean"
+        },
+        "refundedCents": {
+          "type": "number"
+        },
+        "productId": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "referenceId",
+        "title",
+        "quantity",
+        "bonus",
+        "totalItems",
+        "totalPrice",
+        "currency",
+        "status",
+        "items",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminOrderMetric": {
+      "title": "AdminOrderMetric",
+      "description": "Admin-only financial record isolating wholesale supplier cost, profit, and refund state.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "number"
+        },
+        "productTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "sellingPriceCents": {
+          "type": "number"
+        },
+        "supplierCostCents": {
+          "type": "number"
+        },
+        "profitCents": {
+          "type": "number"
+        },
+        "refundedCents": {
+          "type": "number"
+        },
+        "supplierOrderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "refundStatus": {
+          "type": "string",
+          "enum": ["none", "owed", "refunded"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processing", "done", "failed", "needs_check", "needs_check_alerted", "cancelled", "refunded"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerId",
+        "productId",
+        "productTitle",
+        "quantity",
+        "sellingPriceCents",
+        "supplierCostCents",
+        "profitCents",
+        "refundedCents",
+        "supplierOrderId",
+        "refundStatus",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DepositRecord": {
+      "title": "DepositRecord",
+      "description": "Tracked BEP20 USDT deposit request created via Shop Bot API.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paymentCode": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amountUsdt": {
+          "type": "number"
+        },
+        "exactAmountUsdt": {
+          "type": "number"
+        },
+        "amountVndEquivalent": {
+          "type": "number"
+        },
+        "walletAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "network": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "expiresInMinutes": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "expired", "failed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "paymentCode",
+        "amountUsdt",
+        "exactAmountUsdt",
+        "amountVndEquivalent",
+        "walletAddress",
+        "network",
+        "expiresInMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Client support ticket with real-time admin reply and status tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["order", "wallet", "product", "technical", "other"]
+        },
+        "orderRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "resolved", "closed"]
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "repliedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "subject",
+        "category",
+        "orderRef",
+        "message",
+        "status",
+        "adminReply",
+        "repliedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only operational audit record visible to administrators.",
+      "type": "object",
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "enum": ["order", "deposit", "buff", "admin", "system", "wallet", "support"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorId", "action", "summary", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-safe user profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated user PII documents (docId: info)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "RBAC admin registry keyed by Firebase Auth UID."
+    },
+    "/platformSettings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global real-time storefront configuration (docId: config)."
+    },
+    "/clientWallets/{userId}": {
+      "schema": { "$ref": "#/entities/ClientWallet" },
+      "description": "Client wallet balances in integer USD cents."
+    },
+    "/walletTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable financial transaction ledger for all wallet changes."
+    },
+    "/productOverrides/{productId}": {
+      "schema": { "$ref": "#/entities/ProductOverride" },
+      "description": "Public-safe custom retail pricing rules and visibility flags."
+    },
+    "/adminProductCosts/{productId}": {
+      "schema": { "$ref": "#/entities/AdminProductCost" },
+      "description": "Admin-only supplier wholesale cost snapshots."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Synced storefront purchases and Buff Token batch orders (no wholesale cost)."
+    },
+    "/adminOrderMetrics/{orderId}": {
+      "schema": { "$ref": "#/entities/AdminOrderMetric" },
+      "description": "Admin-only order wholesale cost, profit, and refund queue records."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRecord" },
+      "description": "Tracked BEP20 USDT supplier deposit requests."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Client support tickets with live admin replies."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only operational audit events visible to admins."
+    }
+  }
+}

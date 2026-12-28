@@ -1,0 +1,6 @@
+{
+  "name": "Tunex Vault",
+  "description": "Full-featured digital storefront, BEP20 USDT wallet, Buff Token Muse AI console, and real-time admin panel powered by Shop Bot API v2.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
